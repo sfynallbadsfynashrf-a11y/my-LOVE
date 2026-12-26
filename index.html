@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لحظة يا روما</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #090607;
+      --card-bg: rgba(20, 11, 14, 0.88);
+      --crimson: #e11d48;
+      --crimson-glow: rgba(225, 29, 72, 0.45);
+      --rose-soft: #fda4af;
+      --gold: #fde68a;
+      --text-main: #fff1f2;
+      --text-muted: #d6b6be;
+      --border-soft: rgba(255, 228, 230, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 22%, rgba(153, 18, 44, 0.42), transparent 55%),
+        radial-gradient(circle at 50% 85%, rgba(127, 29, 29, 0.35), transparent 60%),
+        var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Cairo', sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 22px 22px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #petals {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      max-width: 490px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 20px 16px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 6px 4px;
+    }
+
+    .badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-soft);
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--rose-soft);
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 28px;
+      padding: 28px 20px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    }
+
+    .lock-screen { text-align: center; }
+
+    .kicker {
+      font-family: 'Aref Ruqaa', serif;
+      color: var(--rose-soft);
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-family: 'Aref Ruqaa', serif;
+      font-size: clamp(38px, 9vw, 52px);
+      line-height: 1.2;
+      color: #ff4d6d;
+      text-shadow: 0 0 28px var(--crimson-glow);
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .unlock-box {
+      background: rgba(12, 7, 9, 0.72);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .unlock-box label { font-size: 13px; color: var(--rose-soft); text-align: right; }
+
+    .controls { display: flex; gap: 10px; align-items: center; }
+
+    input[type="text"] {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 13px 14px;
+      color: var(--text-main);
+      font-family: 'Cairo', sans-serif;
+      font-size: 15px;
+      text-align: center;
+      outline: none;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 16px;
+      background: linear-gradient(135deg, #be123c, #fb7185);
+      color: #fff;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 0 22px var(--crimson-glow);
+      transition: transform 0.18s ease, opacity 0.2s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .error-msg { min-height: 20px; font-size: 13px; color: #fda4af; }
+
+    .gift-screen { display: none; flex-direction: column; gap: 16px; }
+    .gift-screen.active { display: flex; animation: fadeUp 0.55s ease; }
+
+    .sealed-letter {
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.035);
+      overflow: hidden;
+      transition: border-color 0.25s ease, transform 0.2s ease;
+    }
+
+    .sealed-letter.opened {
+      border-color: rgba(253, 164, 175, 0.35);
+      background: rgba(190, 18, 60, 0.09);
+    }
+
+    .letter-trigger {
+      width: 100%;
+      background: transparent;
+      box-shadow: none;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: right;
+      color: var(--text-main);
+    }
+
+    .letter-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Aref Ruqaa', serif;
+      font-size: 24px;
+      color: var(--rose-soft);
+    }
+
+    .letter-status {
+      font-family: 'Cairo', sans-serif;
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(225, 29, 72, 0.22);
+      border: 1px solid rgba(253, 164, 175, 0.25);
+      color: var(--gold);
+    }
+
+    .letter-body {
+      display: none;
+      padding: 0 20px 20px;
+      line-height: 2;
+      font-size: 15.5px;
+      border-top: 1px dashed rgba(253, 164, 175, 0.16);
+      padding-top: 16px;
+      animation: fadeUp 0.4s ease;
+    }
+
+    .sealed-letter.opened .letter-body { display: block; }
+
+    .roses-section {
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 20px 16px;
+      background: rgba(17, 9, 12, 0.85);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .section-head h2 {
+      font-family: 'Aref Ruqaa', serif;
+      font-size: 27px;
+      color: var(--rose-soft);
+    }
+
+    .counter-pill {
+      font-size: 12.5px;
+      color: var(--gold);
+      background: rgba(253, 230, 138, 0.1);
+      border: 1px solid rgba(253, 230, 138, 0.28);
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .rose-buttons {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 14px 0 16px;
+    }
+
+    .rose-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 4px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+      box-shadow: none;
+      color: var(--text-muted);
+      font-size: 11.5px;
+    }
+
+    .rose-btn .icon { font-size: 22px; filter: grayscale(0.65) opacity(0.75); transition: 0.25s ease; }
+
+    .rose-btn.collected {
+      background: rgba(225, 29, 72, 0.22);
+      border-color: rgba(253, 164, 175, 0.55);
+      color: var(--text-main);
+    }
+
+    .rose-btn.collected .icon {
+      filter: none;
+      transform: scale(1.12);
+    }
+
+    .rose-message-box {
+      min-height: 76px;
+      border-radius: 18px;
+      padding: 15px 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(253, 164, 175, 0.22);
+      line-height: 1.9;
+      font-size: 15px;
+      margin-bottom: 16px;
+    }
+
+    .bouquet-frame {
+      position: relative;
+      border-radius: 22px;
+      padding: 14px;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(225, 29, 72, 0.22), transparent 68%),
+        rgba(9, 5, 7, 0.9);
+      border: 1px solid rgba(253, 164, 175, 0.22);
+      text-align: center;
+    }
+
+    .bouquet-stage {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #050405;
+    }
+
+    .bouquet-photo {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 18px;
+      mask-image: radial-gradient(ellipse at center, #000 72%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse at center, #000 72%, transparent 100%);
+    }
+
+    .rose-pin {
+      position: absolute;
+      transform: translate(-50%, -50%) scale(0.35);
+      opacity: 0;
+      font-size: 24px;
+      filter: drop-shadow(0 0 12px rgba(255, 77, 109, 0.95));
+      transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .rose-pin.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.15);
+    }
+
+    .bouquet-caption {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="petals"></canvas>
+
+  <main class="app">
+    <header class="topbar">
+      <span>27 · 12 · 2008</span>
+      <span>لـ روما</span>
+      <div class="badge">🌹</div>
+    </header>
+
+    <section class="panel lock-screen" id="lockScreen">
+      <div class="kicker">رسالة لقلبك</div>
+      <h1>لحظة يا روما</h1>
+      <p class="subtitle">اكتبي التاريخ اللي بيبدأ بيه اليوم المميز، وافتحي المفاجأة اللي معمولة ليكي.</p>
+
+      <div class="unlock-box">
+        <label for="birthdateInput">تاريخ ميلادك</label>
+        <div class="controls">
+          <button type="button" id="unlockBtn">افتحي الهدية</button>
+          <input type="text" id="birthdateInput" value="27 / 12 / 2008" inputmode="numeric" />
+        </div>
+        <div class="error-msg" id="errorMsg"></div>
+      </div>
+    </section>
+
+    <section class="gift-screen" id="giftScreen">
+      <article class="sealed-letter" id="birthdayLetter">
+        <button type="button" class="letter-trigger" onclick="toggleLetter('birthdayLetter')">
+          <span class="letter-title">✉️ رسالة عيد الميلاد</span>
+          <span class="letter-status" id="birthdayLetterStatus">اضغطي لفتحها</span>
+        </button>
+        <div class="letter-body">
+          كل سنة وإنتِ طيبة يا مريم،<br />
+          وإنتِ حبيبتي وقلبي وبنتي وكل حاجة ليا.<br />
+          ويا رب العمر كله مع بعض 🌹
+        </div>
+      </article>
+
+      <article class="roses-section">
+        <div class="section-head">
+          <h2>رسائل الورد</h2>
+          <span class="counter-pill" id="roseCounter">0 / 5 في البوكيه</span>
+        </div>
+        <p class="subtitle" style="margin-bottom: 8px; font-size: 13.5px;">
+          دوسي على كل وردة علشان تقرأي رسالتها وتنضم للبوكيه بتاعك:
+        </p>
+
+        <div class="rose-buttons" id="roseButtons"></div>
+
+        <div class="rose-message-box" id="roseMessageBox">
+          لسه مفيش وردة مفتوحة… دوسي على أول وردة فوق 🌹
+        </div>
+
+        <div class="bouquet-frame">
+          <div class="bouquet-stage">
+            <img src="bouquet.jpg" alt="بوكيه ورد أحمر داكن" class="bouquet-photo" />
+            <div class="rose-pins" aria-hidden="true">
+              <span class="rose-pin" id="slot-0" style="top: 34%; left: 26%;">🌹</span>
+              <span class="rose-pin" id="slot-1" style="top: 34%; left: 74%;">🌹</span>
+              <span class="rose-pin" id="slot-2" style="top: 23%; left: 50%;">🌹</span>
+              <span class="rose-pin" id="slot-3" style="top: 48%; left: 38%;">🌹</span>
+              <span class="rose-pin" id="slot-4" style="top: 48%; left: 62%;">🌹</span>
+            </div>
+          </div>
+          <div class="bouquet-caption" id="bouquetCaption">البوكيه مستني يكتمل بـ 5 وردات.</div>
+        </div>
+      </article>
+
+      <article class="sealed-letter" id="finalLetter">
+        <button type="button" class="letter-trigger" onclick="toggleLetter('finalLetter')">
+          <span class="letter-title">💌 الرسالة الأخيرة</span>
+          <span class="letter-status" id="finalLetterStatus">اضغطي لفتحها</span>
+        </button>
+        <div class="letter-body" style="text-align: center;">
+          فرحان بيكي أوي إنك معايا يا حبيبتي يا قلبي.<br />
+          وبجد عاوز أكون معاكي على طول وجنبك يا كل حاجة ليا.<br />
+          ربنا يخليكي ليا يا روحي.<br />
+          بحبك يا روما 🌹
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const roseMessages = [
+      { label: 'وردة 1', text: 'عينيكي العسلي الحلوة.' },
+      { label: 'وردة 2', text: 'ضحكتك اللي بفرح أوي لما بشوفها.' },
+      { label: 'وردة 3', text: 'ثقتك فيا بتخليني عاوز أحاول أتغير.' },
+      { label: 'وردة 4', text: 'ناني ناني 😍' },
+      { label: 'وردة 5', text: 'مفيش حاجة توصف قد إيه إنتِ حلوة في عيني، وقد إيه أنا بحبك يا قلبي.' }
+    ];
+
+    const collected = new Set();
+
+    const unlockBtn = document.getElementById('unlockBtn');
+    const input = document.getElementById('birthdateInput');
+    const errorMsg = document.getElementById('errorMsg');
+    const lockScreen = document.getElementById('lockScreen');
+    const giftScreen = document.getElementById('giftScreen');
+
+    function normalizeDate(val) {
+      return val.replace(/[٠-٩]/g, d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)])
+                .replace(/[^0-9]/g, '');
+    }
+
+    unlockBtn.addEventListener('click', () => {
+      if (normalizeDate(input.value) === '27122008') {
+        errorMsg.textContent = '';
+        lockScreen.style.display = 'none';
+        giftScreen.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        errorMsg.textContent = 'التاريخ مش مظبوط، جرّبي 27 / 12 / 2008.';
+      }
+    });
+
+    function toggleLetter(id) {
+      const card = document.getElementById(id);
+      const isOpened = card.classList.toggle('opened');
+      const statusEl = document.getElementById(id + 'Status');
+      statusEl.textContent = isOpened ? 'مفتوحة' : 'إخفاء';
+    }
+
+    const roseButtonsContainer = document.getElementById('roseButtons');
+    const roseMessageBox = document.getElementById('roseMessageBox');
+    const roseCounter = document.getElementById('roseCounter');
+    const bouquetCaption = document.getElementById('bouquetCaption');
+
+    roseMessages.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rose-btn';
+      btn.innerHTML = `<span class="icon">🌹</span><span>${item.label}</span>`;
+      btn.addEventListener('click', () => {
+        roseMessageBox.innerHTML = `<strong>${item.label}:</strong> ${item.text}`;
+        collected.add(idx);
+        btn.classList.add('collected');
+        document.getElementById(`slot-${idx}`).classList.add('visible');
+
+        const count = collected.size;
+        roseCounter.textContent = `${count} / 5 في البوكيه`;
+        bouquetCaption.textContent = count === 5
+          ? 'البوكيه اكتمل بكل الوردات يا روما 🌹'
+          : `لسه ${5 - count} وردات علشان البوكيه يكتمل.`;
+      });
+      roseButtonsContainer.appendChild(btn);
+    });
+
+    const canvas = document.getElementById('petals');
+    const ctx = canvas.getContext('2d');
+    let petals = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function createPetals() {
+      const count = Math.min(26, Math.floor(window.innerWidth / 28));
+      petals = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 5 + Math.random() * 7,
+        speedY: 0.55 + Math.random() * 1.0,
+        drift: (Math.random() - 0.5) * 0.7,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.03
+      }));
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of petals) {
+        p.y += p.speedY;
+        p.x += p.drift + Math.sin(p.angle) * 0.35;
+        p.angle += p.spin;
+        if (p.y > canvas.height + 20) {
+          p.y = -20;
+          p.x = Math.random() * canvas.width;
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.fillStyle = 'rgba(225, 29, 72, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r * 1.2, p.r * 0.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      requestAnimationFrame(draw);
+    }
+
+    resize();
+    createPetals();
+    draw();
+    window.addEventListener('resize', () => { resize(); createPetals(); });
+  </script>
+</body>
+</html>
